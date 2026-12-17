@@ -125,7 +125,7 @@ def parse_iso8601_date(date_string: str) -> datetime.datetime | None:
     # Try the less efficient general parser
     try:
         return dateutil_parse(date_string)
-    except ValueError:
+    except (ValueError, OverflowError):
         return None
 
 
@@ -141,7 +141,7 @@ def parse_rfc2822_date(date_string: str) -> datetime.datetime | None:
 
     try:
         return dateutil_parse(date_string)
-    except ValueError:
+    except (ValueError, OverflowError):
         return None
 
 
