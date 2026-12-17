@@ -39,6 +39,32 @@ class TestSitemapFromStr(TreeTestBase):
         assert len(list(parsed.all_pages())) == 2
         assert all([isinstance(page, SitemapPage) for page in parsed.all_pages()])
 
+    def test_xml_pages_with_overflowing_lastmod(self):
+        parsed = sitemap_from_str(
+            content=textwrap.dedent(
+                f"""
+                <?xml version="1.0" encoding="UTF-8"?>
+                <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+                    <url>
+                        <loc>{self.TEST_BASE_URL}/about.html</loc>
+                        <lastmod>1712345678901</lastmod>
+                    </url>
+                    <url>
+                        <loc>{self.TEST_BASE_URL}/contact.html</loc>
+                    </url>
+                </urlset>
+            """
+            ).strip()
+        )
+
+        assert isinstance(parsed, PagesXMLSitemap)
+        pages = list(parsed.all_pages())
+        assert [page.url for page in pages] == [
+            f"{self.TEST_BASE_URL}/about.html",
+            f"{self.TEST_BASE_URL}/contact.html",
+        ]
+        assert pages[0].last_modified is None
+
     def test_xml_index(self):
         parsed = sitemap_from_str(
             content=textwrap.dedent(

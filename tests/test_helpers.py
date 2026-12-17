@@ -117,6 +117,12 @@ def test_parse_rfc2822_date_invalid_date():
     assert parse_rfc2822_date("not a date") is None
 
 
+def test_parse_date_too_long_number():
+    # A millisecond timestamp overflows dateutil's parser
+    assert parse_iso8601_date("1712345678901") is None
+    assert parse_rfc2822_date("1712345678901") is None
+
+
 # noinspection SpellCheckingInspection
 def test_is_http_url():
     # noinspection PyTypeChecker
