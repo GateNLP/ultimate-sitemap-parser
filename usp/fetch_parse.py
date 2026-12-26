@@ -325,7 +325,8 @@ class IndexRobotsTxtSitemapParser(AbstractSitemapParser):
         sitemap_urls = OrderedDict()
 
         for robots_txt_line in self._content.splitlines():
-            robots_txt_line = robots_txt_line.strip()
+            # Drop trailing comments, e.g. "Sitemap: https://example.com/s.xml # main"
+            robots_txt_line = re.sub(r"(^|\s)#.*$", "", robots_txt_line).strip()
             # robots.txt is supposed to be case sensitive but who cares in these Node.js times?
             sitemap_match = re.search(
                 r"^site-?map:\s*(.+?)$", robots_txt_line, flags=re.IGNORECASE

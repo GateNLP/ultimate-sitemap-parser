@@ -119,3 +119,45 @@ class TestTreeRobots(TreeTestBase):
         actual_sitemap_tree = sitemap_tree_for_homepage(homepage_url=self.TEST_BASE_URL)
         assert len(list(actual_sitemap_tree.all_pages())) == 1
         assert len(list(actual_sitemap_tree.all_sitemaps())) == 2
+
+    def test_sitemap_tree_for_homepage_robots_txt_trailing_comment(self, requests_mock):
+        """Test sitemap_tree_for_homepage() with a trailing comment after the Sitemap URL."""
+
+        requests_mock.add_matcher(TreeTestBase.fallback_to_404_not_found_matcher)
+
+        requests_mock.get(
+            self.TEST_BASE_URL + "/",
+            text="This is a homepage.",
+        )
+
+        robots_txt_body = (
+            "User-agent: *\n"
+            f"Sitemap: {self.TEST_BASE_URL}/custom_sitemap.xml # main sitemap\n"
+            f"# Sitemap: {self.TEST_BASE_URL}/commented-out.xml\n"
+        )
+
+        requests_mock.get(
+            self.TEST_BASE_URL + "/robots.txt",
+            headers={"Content-Type": "text/plain"},
+            text=robots_txt_body,
+        )
+
+        requests_mock.get(
+            self.TEST_BASE_URL + "/custom_sitemap.xml",
+            text=textwrap.dedent(
+                f"""
+                <?xml version="1.0" encoding="UTF-8"?>
+                <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+                    <url>
+                        <loc>{self.TEST_BASE_URL}/first.html</loc>
+                    </url>
+                </urlset>
+            """
+            ).strip(),
+        )
+
+        actual_sitemap_tree = sitemap_tree_for_homepage(homepage_url=self.TEST_BASE_URL)
+        assert [p.url for p in actual_sitemap_tree.all_pages()] == [
+            f"{self.TEST_BASE_URL}/first.html"
+        ]
+        assert len(list(actual_sitemap_tree.all_sitemaps())) == 2
