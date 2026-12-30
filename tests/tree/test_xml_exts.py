@@ -7,7 +7,7 @@ from usp.objects.sitemap import (
     IndexWebsiteSitemap,
     PagesXMLSitemap,
 )
-from usp.tree import sitemap_tree_for_homepage
+from usp.tree import sitemap_from_str, sitemap_tree_for_homepage
 
 
 class TestXMLExts(TreeTestBase):
@@ -105,6 +105,37 @@ class TestXMLExts(TreeTestBase):
         print(tree)
 
         assert tree == expected_sitemap_tree
+
+    def test_xml_news_lists(self):
+        parsed = sitemap_from_str(
+            content=textwrap.dedent(
+                f"""
+                <?xml version="1.0" encoding="UTF-8"?>
+                <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+                    xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">
+                  <url>
+                    <loc>{self.TEST_BASE_URL}/news/foo.html</loc>
+                    <news:news>
+                      <news:publication>
+                        <news:name>{self.TEST_PUBLICATION_NAME}</news:name>
+                        <news:language>{self.TEST_PUBLICATION_LANGUAGE}</news:language>
+                      </news:publication>
+                      <news:genres>PressRelease, Blog</news:genres>
+                      <news:publication_date>{self.TEST_DATE_STR_ISO8601}</news:publication_date>
+                      <news:title>Foo</news:title>
+                      <news:keywords>business, merger</news:keywords>
+                      <news:stock_tickers>NASDAQ:A, NASDAQ:B</news:stock_tickers>
+                    </news:news>
+                  </url>
+                </urlset>
+                """
+            ).strip()
+        )
+
+        news_story = next(parsed.all_pages()).news_story
+        assert news_story.genres == ["PressRelease", "Blog"]
+        assert news_story.keywords == ["business", "merger"]
+        assert news_story.stock_tickers == ["NASDAQ:A", "NASDAQ:B"]
 
 
 class TestXMLHrefLang(TreeTestBase):

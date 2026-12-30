@@ -1048,6 +1048,10 @@ class PagesXMLSitemapParser(AbstractXMLSitemapParser):
                 # Element might be present but character data might be empty
                 self._current_page.news_access = self._last_char_data
 
+            elif name == "news:genres":
+                # Element might be present but character data might be empty
+                self._current_page.news_genres = self._last_char_data
+
             elif name == "news:keywords":
                 # Element might be present but character data might be empty
                 self._current_page.news_keywords = self._last_char_data
